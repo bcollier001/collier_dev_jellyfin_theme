@@ -1,0 +1,798 @@
+/*!
+ * collier.dev — Jellyfin theme
+ * https://github.com/bcollier001/collier_dev_jellyfin_theme
+ *
+ * Mobile first. Built on top of Jellyfin's "Dark" display theme.
+ * Source file: edit src/theme.css + src/logo.svg, then run `node scripts/build.mjs`.
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap");
+
+/* ==========================================================================
+   1. Tokens
+   ========================================================================== */
+
+:root {
+  /* collier.dev palette */
+  --cd-navy: #0a0a14;
+  --cd-navy-deep: #06060e;
+  --cd-navy-rgb: 10 10 20;
+  --cd-surface: #11111d;
+  --cd-surface-2: #181826;
+  --cd-surface-3: #222234;
+  --cd-line: rgb(255 255 255 / .07);
+  --cd-line-strong: rgb(255 255 255 / .14);
+
+  --cd-text: #e2e8f0;
+  --cd-text-muted: #94a3b8;
+  --cd-cream: #faf8f5;
+  --cd-gray: #a0a0a0;
+
+  --cd-teal: #2dd4bf;
+  --cd-teal-light: #5eead4;
+  --cd-teal-deep: #0d9488;
+  --cd-teal-rgb: 45 212 191;
+
+  /* accents */
+  --cd-amber: #fbbf24;
+  --cd-amber-rgb: 251 191 36;
+  --cd-rose: #fb7185;
+  --cd-violet: #8b5cf6;
+
+  --cd-radius-sm: 8px;
+  --cd-radius: 12px;
+  --cd-radius-lg: 18px;
+
+  --cd-ease: cubic-bezier(.2, .8, .2, 1);
+  --cd-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  --cd-font-body: "Inter", "Noto Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cd-font-display: "Sora", var(--cd-font-body);
+
+  --cd-logo: url("__CD_LOGO__");
+}
+
+/* Jellyfin 10.9+ drives its themes from these variables. Higher specificity
+   than Jellyfin's own `:root, [data-theme="dark"]` so we win regardless of
+   which display theme the user picked or where this sheet is injected. */
+html:root,
+html[data-theme]:root {
+  --jf-palette-primary-main: var(--cd-teal);
+  --jf-palette-primary-light: var(--cd-teal-light);
+  --jf-palette-primary-dark: var(--cd-teal-deep);
+  --jf-palette-primary-contrastText: var(--cd-navy);
+  --jf-palette-primary-mainChannel: var(--cd-teal-rgb);
+  --jf-palette-secondary-main: var(--cd-teal);
+  --jf-palette-secondary-light: var(--cd-teal-light);
+  --jf-palette-secondary-dark: var(--cd-teal-deep);
+  --jf-palette-secondary-contrastText: var(--cd-navy);
+  --jf-palette-secondary-mainChannel: var(--cd-teal-rgb);
+
+  --jf-palette-background-default: var(--cd-navy);
+  --jf-palette-background-defaultChannel: var(--cd-navy-rgb);
+  --jf-palette-background-paper: var(--cd-surface-2);
+  --jf-palette-background-paperChannel: 24 24 38;
+
+  --jf-palette-text-primary: #fff;
+  --jf-palette-text-secondary: var(--cd-text-muted);
+  --jf-palette-divider: var(--cd-line-strong);
+
+  --jf-palette-action-hover: rgb(var(--cd-teal-rgb) / .08);
+  --jf-palette-action-focus: rgb(var(--cd-teal-rgb) / .14);
+  --jf-palette-action-selectedOpacity: .16;
+
+  --jf-palette-AppBar-defaultBg: rgb(var(--cd-navy-rgb) / .82);
+  --jf-palette-AppBar-transparentBg: rgb(6 6 14 / .5);
+
+  --jf-palette-FilledInput-bg: rgb(255 255 255 / .04);
+  --jf-palette-FilledInput-borderColor: var(--cd-line-strong);
+  --jf-palette-Button-inheritContainedBg: var(--cd-surface-3);
+  --jf-palette-Button-inheritContainedHoverBg: #2c2c42;
+  --jf-palette-SnackbarContent-bg: var(--cd-surface-3);
+  --jf-palette-SnackbarContent-color: var(--cd-text);
+  --jf-palette-Alert-infoFilledBg: var(--cd-teal-deep);
+
+  --jf-palette-error-main: #e11d48;
+  --jf-palette-error-light: var(--cd-rose);
+
+  --jf-card-borderRadius: .6em;
+
+  color-scheme: dark;
+  accent-color: var(--cd-teal);
+}
+
+/* ==========================================================================
+   2. Base: type, background, scrollbars
+   ========================================================================== */
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+.emby-button {
+  font-family: var(--cd-font-body);
+}
+
+html:root {
+  color: var(--cd-text);
+  background-color: var(--cd-navy);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3,
+.sectionTitle,
+.pageTitle,
+.itemName,
+.formDialogHeaderTitle,
+.dashboardSection h2 {
+  font-family: var(--cd-font-display);
+  letter-spacing: -.01em;
+}
+
+.sectionTitle { font-weight: 600; }
+
+::selection {
+  background: rgb(var(--cd-teal-rgb) / .35);
+  color: #fff;
+}
+
+/* soft teal + amber glows, like collier.dev's hero */
+html .backgroundContainer {
+  background-color: var(--cd-navy);
+  background-image:
+    radial-gradient(48rem 36rem at -10% 10%, rgb(var(--cd-teal-rgb) / .09), transparent 60%),
+    radial-gradient(40rem 32rem at 110% 95%, rgb(var(--cd-amber-rgb) / .06), transparent 60%);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* film-grain noise */
+.backgroundContainer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--cd-teal-rgb) / .35) transparent;
+}
+
+:root ::-webkit-scrollbar-track-piece { background-color: transparent; }
+:root ::-webkit-scrollbar-thumb:vertical,
+:root ::-webkit-scrollbar-thumb:horizontal {
+  background: rgb(var(--cd-teal-rgb) / .35);
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   3. Header + collier.dev logo
+   ========================================================================== */
+
+.skinHeader {
+  transition: background-color .3s ease, box-shadow .3s ease;
+}
+
+.skinHeader-withBackground:not(.semiTransparent) {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* animated brand hairline under the header */
+.skinHeader-withBackground::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent,
+    rgb(var(--cd-teal-rgb) / .7) 25%,
+    rgb(250 248 245 / .5) 50%,
+    rgb(var(--cd-amber-rgb) / .55) 75%,
+    transparent);
+  background-size: 200% 100%;
+  opacity: .55;
+  animation: cd-hairline 12s linear infinite;
+}
+
+/* The page title is an <h3> whose background is the Jellyfin banner.
+   Shift that banner right and put the collier.dev mark + a divider in front. */
+html:not(.layout-tv) .pageTitleWithDefaultLogo {
+  position: relative;
+  box-sizing: content-box;
+  width: 4.8em;
+  height: 1.7em;
+  padding-left: 2.35em;
+  background-origin: content-box;
+  background-position: left center;
+  background-size: auto 78%;
+}
+
+html:not(.layout-tv) .pageTitleWithDefaultLogo::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.7em;
+  height: 100%;
+  background: var(--cd-logo) center / contain no-repeat;
+  filter: drop-shadow(0 0 .3em rgb(var(--cd-teal-rgb) / .25));
+  transition: transform .5s var(--cd-spring), filter .3s ease;
+}
+
+html:not(.layout-tv) .pageTitleWithDefaultLogo::after {
+  content: "";
+  position: absolute;
+  left: 2.02em;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: linear-gradient(transparent, rgb(255 255 255 / .35), transparent);
+}
+
+/* --- Jellyfin 10.10+ React app bar (the default header from 10.11) ------- */
+
+.MuiAppBar-root.MuiAppBar-positionFixed {
+  background-color: rgb(var(--cd-navy-rgb) / .72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.MuiAppBar-root.MuiAppBar-positionFixed::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent,
+    rgb(var(--cd-teal-rgb) / .7) 25%,
+    rgb(250 248 245 / .5) 50%,
+    rgb(var(--cd-amber-rgb) / .55) 75%,
+    transparent);
+  background-size: 200% 100%;
+  opacity: .55;
+  animation: cd-hairline 12s linear infinite;
+}
+
+/* desktop: the home link holds [Jellyfin icon] Server name.
+   Prepend the collier.dev mark and a divider inside its icon slot. */
+.MuiAppBar-root a.MuiButton-root[href="#/"] .MuiButton-startIcon {
+  align-items: center;
+}
+
+.MuiAppBar-root a.MuiButton-root[href="#/"] .MuiButton-startIcon::before {
+  content: "";
+  flex: none;
+  box-sizing: content-box;
+  width: 1.9em;
+  height: 1.9em;
+  padding-right: .6em;
+  margin-right: .6em;
+  border-right: 1px solid rgb(255 255 255 / .22);
+  background: var(--cd-logo) left center / contain no-repeat;
+  background-origin: content-box;
+  background-clip: content-box;
+  filter: drop-shadow(0 0 .3em rgb(var(--cd-teal-rgb) / .25));
+  transition: transform .5s var(--cd-spring), filter .3s ease;
+}
+
+/* mobile: the bar is just [menu] ... [actions], so add the mark after the menu button */
+.MuiAppBar-root .MuiToolbar-root:not(:has(a.MuiButton-root[href="#/"]))::before {
+  content: "";
+  order: 1;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-left: .35rem;
+  background: var(--cd-logo) center / contain no-repeat;
+  filter: drop-shadow(0 0 .3em rgb(var(--cd-teal-rgb) / .25));
+}
+
+.MuiAppBar-root .MuiToolbar-root:not(:has(a.MuiButton-root[href="#/"])) > :not(:first-child) {
+  order: 2;
+}
+
+.MuiTypography-root,
+.MuiButtonBase-root,
+.MuiInputBase-root,
+.MuiMenuItem-root {
+  font-family: var(--cd-font-body);
+}
+
+html .MuiMenu-paper,
+html .MuiPopover-paper {
+  background-color: var(--cd-surface-2);
+  background-image: none;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: var(--cd-radius);
+}
+
+/* ==========================================================================
+   4. Side drawer (legacy + React)
+   ========================================================================== */
+
+html .MuiDrawer-paper {
+  background-color: rgb(var(--cd-navy-rgb) / .94);
+  background-image: none;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--cd-line);
+}
+
+html .MuiDrawer-paper .MuiListSubheader-root {
+  background: transparent;
+  font-family: var(--cd-font-display);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--cd-text-muted);
+}
+
+html .MuiDrawer-paper .MuiListItem-root {
+  padding-left: .5rem;
+  padding-right: .5rem;
+}
+
+html .MuiDrawer-paper .MuiListItemButton-root {
+  border-radius: 10px;
+  transition: background-color .2s ease, color .2s ease, transform .25s var(--cd-ease);
+}
+
+html .MuiDrawer-paper .MuiListItemButton-root.Mui-selected,
+html .MuiDrawer-paper .MuiListItemButton-root.Mui-selected:hover {
+  background: linear-gradient(90deg, rgb(var(--cd-teal-rgb) / .22), rgb(var(--cd-teal-rgb) / .04));
+  color: var(--cd-teal-light);
+  box-shadow: inset 3px 0 0 var(--cd-teal);
+}
+
+html .MuiDrawer-paper .Mui-selected .MuiListItemIcon-root { color: var(--cd-teal); }
+html .MuiDrawer-paper .MuiDivider-root { border-color: var(--cd-line); }
+
+html .mainDrawer {
+  background-color: rgb(var(--cd-navy-rgb) / .92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--cd-line);
+}
+
+.mainDrawer .navMenuOption {
+  margin: .1em .6em;
+  border-radius: 10px;
+  transition: background-color .2s ease, color .2s ease, transform .25s var(--cd-ease);
+}
+
+.mainDrawer .navMenuOption.navMenuOption-selected {
+  background: linear-gradient(90deg, rgb(var(--cd-teal-rgb) / .22), rgb(var(--cd-teal-rgb) / .04)) !important;
+  color: var(--cd-teal-light);
+  box-shadow: inset 3px 0 0 var(--cd-teal);
+}
+
+.mainDrawer .sidebarHeader {
+  font-family: var(--cd-font-display);
+  color: var(--cd-text-muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-size: .78em;
+}
+
+/* ==========================================================================
+   5. Tabs
+   ========================================================================== */
+
+.emby-tab-button {
+  position: relative;
+  transition: color .2s ease;
+}
+
+.emby-tab-button::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: .15em;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cd-teal), var(--cd-teal-light));
+  transform: scaleX(0);
+  transition: transform .35s var(--cd-spring);
+}
+
+.emby-tab-button-active { color: #fff; }
+.emby-tab-button-active::after { transform: scaleX(1); }
+
+/* ==========================================================================
+   6. Cards
+   ========================================================================== */
+
+.cardScalable {
+  border-radius: var(--jf-card-borderRadius);
+  transition: transform .35s var(--cd-ease), box-shadow .35s var(--cd-ease);
+}
+
+/* staggered entrance for the first row of every shelf / grid */
+.itemsContainer > .card {
+  animation: cd-rise .5s var(--cd-ease) backwards;
+}
+.itemsContainer > .card:nth-child(2) { animation-delay: 40ms; }
+.itemsContainer > .card:nth-child(3) { animation-delay: 80ms; }
+.itemsContainer > .card:nth-child(4) { animation-delay: 120ms; }
+.itemsContainer > .card:nth-child(5) { animation-delay: 160ms; }
+.itemsContainer > .card:nth-child(6) { animation-delay: 200ms; }
+.itemsContainer > .card:nth-child(7) { animation-delay: 240ms; }
+.itemsContainer > .card:nth-child(n+8) { animation-delay: 280ms; }
+
+/* placeholder art for items without images */
+html .defaultCardBackground1 { background-color: #0d3b37; }
+html .defaultCardBackground2 { background-color: #1e1b3a; }
+html .defaultCardBackground3 { background-color: #3a2a0c; }
+html .defaultCardBackground4 { background-color: #15202b; }
+html .defaultCardBackground5 { background-color: #0f4a44; }
+
+/* indicators: teal = played, amber = unplayed count */
+html .playedIndicator { background: var(--cd-teal); }
+html .countIndicator {
+  background: var(--cd-amber);
+  color: var(--cd-navy);
+  font-weight: 600;
+}
+
+.itemProgressBar { background: rgb(255 255 255 / .12); }
+html .itemProgressBarForeground {
+  background: linear-gradient(90deg, var(--cd-teal-deep), var(--cd-teal));
+  box-shadow: 0 0 8px rgb(var(--cd-teal-rgb) / .6);
+}
+html .itemProgressBarForeground-recording { background: var(--cd-rose); box-shadow: none; }
+
+html .ratingbutton-icon-withrating { color: var(--cd-rose); }
+html .playstatebutton-icon-played { color: var(--cd-teal); }
+.starIcon { color: var(--cd-amber); }
+
+/* ==========================================================================
+   7. Buttons
+   ========================================================================== */
+
+.emby-button.raised,
+.button-submit,
+.button-delete,
+.fab {
+  border-radius: var(--cd-radius-sm);
+}
+
+.emby-button.raised {
+  transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
+}
+
+.emby-button.raised:active { transform: scale(.97); }
+
+html .emby-button.button-submit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  font-weight: 600;
+  color: var(--cd-navy);
+  background: linear-gradient(135deg, var(--cd-teal), var(--cd-teal-light));
+  box-shadow: 0 6px 20px -8px rgb(var(--cd-teal-rgb) / .7);
+}
+
+html .emby-button.button-submit:hover,
+html .emby-button.button-submit:focus {
+  color: var(--cd-navy);
+  background: linear-gradient(135deg, var(--cd-teal-light), var(--cd-teal));
+}
+
+/* light sweep */
+.button-submit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform .7s var(--cd-ease);
+}
+
+.button-submit:hover::after,
+.button-submit:focus-visible::after {
+  transform: translateX(120%);
+}
+
+/* ==========================================================================
+   8. Forms
+   ========================================================================== */
+
+html .emby-input,
+html .emby-textarea,
+html .emby-select-withcolor {
+  border-radius: 10px;
+  border-width: 1px;
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.emby-input:focus,
+.emby-textarea:focus,
+.emby-select-withcolor:focus {
+  background-color: rgb(var(--cd-teal-rgb) / .05);
+  box-shadow: 0 0 0 3px rgb(var(--cd-teal-rgb) / .18);
+}
+
+.checkboxOutline {
+  border-radius: 6px;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+.emby-checkbox:checked + span + .checkboxOutline {
+  animation: cd-pop .35s var(--cd-spring);
+}
+
+html .emby-checkbox:checked + span + .checkboxOutline .checkboxIcon-checked {
+  color: var(--cd-navy);
+}
+
+/* sliders (player seek bar, volume, settings) */
+html .mdl-slider-background-lower {
+  background: linear-gradient(90deg, var(--cd-teal-deep), var(--cd-teal)) !important;
+}
+
+html .sliderBubble {
+  background: var(--cd-teal);
+  color: var(--cd-navy);
+  border-radius: var(--cd-radius-sm);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   9. Dialogs, menus, toasts
+   ========================================================================== */
+
+.dialog:not(.dialog-fullscreen),
+.actionSheet:not(.dialog-fullscreen) {
+  border-radius: var(--cd-radius-lg);
+  border: 1px solid var(--cd-line-strong);
+  box-shadow: 0 24px 60px -12px rgb(0 0 0 / .7), 0 0 0 1px rgb(var(--cd-teal-rgb) / .05);
+}
+
+html .dialog { background-color: var(--cd-surface); }
+
+html .formDialogHeader:not(.formDialogHeader-clear),
+html .formDialogFooter:not(.formDialogFooter-clear),
+html .collapseContent,
+html .paperList,
+html .visualCardBox {
+  background-color: var(--cd-surface-2);
+}
+
+.paperList { border: 1px solid var(--cd-line); }
+
+html .toast {
+  border-radius: var(--cd-radius);
+  border: 1px solid var(--cd-line-strong);
+  box-shadow: inset 3px 0 0 var(--cd-teal), 0 12px 32px -10px rgb(0 0 0 / .7);
+}
+
+html .infoBanner { border-radius: var(--cd-radius); }
+
+/* ==========================================================================
+   10. Login
+   ========================================================================== */
+
+/* faint grid that fades out from the center */
+#loginPage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(255 255 255 / .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / .035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 35%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 35%, #000 10%, transparent 75%);
+}
+
+#loginPage > div {
+  position: relative;
+  z-index: 1;
+}
+
+#loginPage .manualLoginForm,
+#loginPage .visualLoginForm {
+  animation: cd-rise .6s var(--cd-ease) both;
+}
+
+/* big animated mark above either login form */
+#loginPage .manualLoginForm::before,
+#loginPage .visualLoginForm::before {
+  content: "";
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 auto 1rem;
+  background: var(--cd-logo) center / contain no-repeat;
+  filter: drop-shadow(0 10px 28px rgb(var(--cd-teal-rgb) / .3));
+  animation: cd-float 6s ease-in-out 1.6s infinite;
+}
+
+#loginPage .manualLoginForm {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 26rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-radius: var(--cd-radius-lg);
+  border: 1px solid var(--cd-line-strong);
+  background: rgb(17 17 29 / .72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px -24px rgb(0 0 0 / .8), 0 0 0 1px rgb(var(--cd-teal-rgb) / .04);
+}
+
+#loginPage .manualLoginForm .sectionTitle,
+#loginPage .visualLoginForm > h1 {
+  font-family: var(--cd-font-display);
+  font-weight: 600;
+  text-align: center;
+}
+
+#loginPage .manualLoginForm .button-submit { margin-top: 1.25em; }
+
+/* secondary actions (Quick Connect, Forgot Password, Cancel) as ghost buttons */
+#loginPage .readOnlyContent {
+  max-width: 26rem;
+  margin: 1rem auto 0;
+}
+
+html #loginPage .emby-button.cancel {
+  background: rgb(17 17 29 / .55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--cd-line-strong);
+  color: var(--cd-text);
+}
+
+html #loginPage .emby-button.cancel:hover,
+html #loginPage .emby-button.cancel:focus {
+  background: rgb(var(--cd-teal-rgb) / .08);
+  border-color: rgb(var(--cd-teal-rgb) / .45);
+  color: var(--cd-teal-light);
+}
+
+/* round avatars on the "who's watching" picker */
+#divUsers .cardScalable,
+#divUsers .cardImageContainer,
+#divUsers .cardPadder,
+#divUsers .cardContent,
+#divUsers .blurhash-canvas {
+  border-radius: 50% !important;
+}
+
+.loginDisclaimer { color: var(--cd-text-muted); }
+
+/* ==========================================================================
+   11. Pages
+   ========================================================================== */
+
+/* opacity only: a transform here would break fixed-position children */
+.mainAnimatedPage:not(.hide) {
+  animation: cd-fade .35s ease;
+}
+
+html .detailRibbon {
+  background: rgb(var(--cd-navy-rgb) / .78);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.mediaInfoText { border-radius: 6px; }
+
+/* ==========================================================================
+   12. Bigger screens + real pointers
+   ========================================================================== */
+
+@media (min-width: 40em) {
+  #loginPage .manualLoginForm {
+    padding: 2.25rem 2rem 1.75rem;
+  }
+
+  #loginPage .manualLoginForm::before,
+  #loginPage .visualLoginForm::before {
+    width: 7rem;
+    height: 7rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .headerLeft:hover .pageTitleWithDefaultLogo::before,
+  .MuiAppBar-root a.MuiButton-root[href="#/"]:hover .MuiButton-startIcon::before {
+    transform: rotate(-7deg) scale(1.08);
+    filter: drop-shadow(0 0 .55em rgb(var(--cd-teal-rgb) / .55));
+  }
+
+  .card:hover .cardBox:not(.visualCardBox) .cardScalable,
+  .card:hover .cardBox.visualCardBox {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 2px rgb(var(--cd-teal-rgb) / .75),
+      0 18px 36px -14px rgb(0 0 0 / .85),
+      0 0 28px -6px rgb(var(--cd-teal-rgb) / .45);
+  }
+
+  .mainDrawer .navMenuOption:hover,
+  html .MuiDrawer-paper .MuiListItemButton-root:hover { transform: translateX(3px); }
+
+  .emby-button.raised:not(.button-submit):hover {
+    box-shadow: 0 0 0 1px rgb(var(--cd-teal-rgb) / .35);
+  }
+}
+
+/* ==========================================================================
+   13. Keyframes
+   ========================================================================== */
+
+@keyframes cd-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes cd-fade {
+  from { opacity: 0; }
+}
+
+@keyframes cd-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes cd-pop {
+  0% { transform: scale(.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cd-hairline {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skinHeader-withBackground::after,
+  .MuiAppBar-root.MuiAppBar-positionFixed::after,
+  .itemsContainer > .card,
+  .mainAnimatedPage:not(.hide),
+  #loginPage .manualLoginForm,
+  #loginPage .visualLoginForm,
+  #loginPage .manualLoginForm::before,
+  #loginPage .visualLoginForm::before,
+  .emby-checkbox:checked + span + .checkboxOutline {
+    animation: none !important;
+  }
+
+  .cardScalable,
+  .pageTitleWithDefaultLogo::before,
+  .button-submit::after,
+  .emby-tab-button::after,
+  .mainDrawer .navMenuOption {
+    transition: none !important;
+  }
+
+  .card:hover .cardScalable,
+  .card:hover .cardBox.visualCardBox,
+  .headerLeft:hover .pageTitleWithDefaultLogo::before,
+  .MuiAppBar-root a.MuiButton-root[href="#/"]:hover .MuiButton-startIcon::before,
+  .mainDrawer .navMenuOption:hover,
+  html .MuiDrawer-paper .MuiListItemButton-root:hover {
+    transform: none !important;
+  }
+}
