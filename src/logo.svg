@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!--
+    collier.dev mark — animated.
+    Plays once on load (C and D slide together, the teal block drops in),
+    then the teal block does a small hop every few seconds.
+    Inlined into the theme as a data URI by scripts/build.mjs.
+  -->
+  <style>
+    .c, .d, .s { transform-box: fill-box; }
+    .c { fill: #FFFFF0; animation: c .75s cubic-bezier(.2,.8,.2,1) both; }
+    .d { fill: #A0A0A0; animation: d .75s cubic-bezier(.2,.8,.2,1) .08s both; }
+    .s {
+      fill: #2DD4BF;
+      transform-origin: 50% 100%;
+      animation: drop .9s linear .5s both, hop 7s ease-in-out 2.5s infinite;
+    }
+    @keyframes c { from { opacity: 0; transform: translateX(-70px); } }
+    @keyframes d { from { opacity: 0; transform: translateX(70px); } }
+    @keyframes drop {
+      0%   { opacity: 0; transform: translateY(-340px) scale(.9, 1.15); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+      12%  { opacity: 1; }
+      55%  { transform: translateY(0) scale(1.18, .78); animation-timing-function: cubic-bezier(0,.55,.45,1); }
+      72%  { transform: translateY(-36px) scale(.94, 1.08); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+      86%  { transform: translateY(0) scale(1.06, .94); }
+      100% { transform: none; }
+    }
+    @keyframes hop {
+      0%, 86%, 100% { transform: none; }
+      89% { transform: translateY(0) scale(1.1, .88); }
+      92% { transform: translateY(-46px) scale(.94, 1.08); }
+      95% { transform: translateY(0) scale(1.1, .9); }
+      97% { transform: translateY(-8px) scale(.98, 1.02); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .c, .d, .s { animation: none; }
+    }
+  </style>
+  <path class="c" d="M195 80C80 80 0 152 0 250s80 170 195 170v-85c-68 0-110-38-110-85s42-85 110-85z"/>
+  <path class="d" d="M213 78h157c82 0 142 72 142 172 0 96-64 172-152 172h-44v-87h34c46 0 80-38 80-85s-34-85-80-85h-52v153h-85z"/>
+  <rect class="s" x="213" y="337" width="85" height="85"/>
+</svg>
