@@ -17,13 +17,14 @@ jsDelivr caches `@main` for up to 12 hours. To roll out a change straight away, 
 
 ## What it does
 
-- **Brand mark:** the animated collier.dev logo sits beside the Jellyfin title. The C and D slide together, the teal block drops into place, and then it gives a small hop every few seconds. It appears in:
+- **Brand mark:** the animated collier.dev logo sits beside the Jellyfin title. Half a second after it appears, the C and D slide in from either side and the teal block drops in with a squash and bounce. After that the block hops every 7 seconds, and hovering tilts the mark (not the divider). It appears in:
   - the 10.10+ React app bar (desktop: `[CD] | [Jellyfin] Server name`; mobile: next to the menu button)
   - the legacy header used by 10.9 and older pages (`.pageTitleWithDefaultLogo`)
   - above the login form, larger and floating
 - **Palette:** overrides Jellyfin's `--jf-palette-*` variables, so buttons, focus rings, checkboxes, sliders, the selected drawer item and badges all turn collier.dev teal.
 - **Accents:** amber for unplayed counts and star ratings, rose for favourites, teal for played and progress.
-- **Surfaces:** a navy background with soft teal and amber glows and a faint film-grain noise. The header and drawer are frosted glass, and a slow animated gradient hairline runs under the header.
+- **Surfaces:** a navy background with soft teal and amber glows. The header and drawer are frosted glass, and a slow animated gradient hairline runs under the header.
+- **Animated background (login and home only):** a slowly swirling teal, amber and violet aurora, with small teal blocks from the logo drifting upward and swaying. Both layers are drawn once and moved only with GPU transforms, so the animation costs almost nothing per frame.
 - **Motion:**
   - cards rise in, staggered
   - on hover the card lifts and gets a teal ring and glow
@@ -37,10 +38,13 @@ jsDelivr caches `@main` for up to 12 hours. To roll out a change straight away, 
 ## Develop
 
 ```
-src/theme.css     the stylesheet (uses a __CD_LOGO__ placeholder)
-src/logo.svg      the animated mark
-scripts/build.mjs inlines the logo as a data URI → collier-dev.css
+src/theme.css      the stylesheet (uses __CD_*__ placeholders)
+src/logo.svg       the mark; the build splits it into C, D and teal-block layers
+src/particles.svg  the drifting-blocks background tile
+scripts/build.mjs  inlines the SVGs as data URIs → collier-dev.css
 ```
+
+The logo's intro runs in CSS on each layer, not inside the SVG. An SVG image's own animation clock starts when the browser first decodes it, and every element using that image shares it. An intro written into the SVG would usually finish before the logo appeared on screen.
 
 ```sh
 node scripts/build.mjs

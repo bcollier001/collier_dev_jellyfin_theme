@@ -49,7 +49,10 @@
   --cd-font-body: "Inter", "Noto Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --cd-font-display: "Sora", var(--cd-font-body);
 
+  /* full static mark, and the three layers the animated mark is built from
+     (top to bottom: teal block, D, C). Filled in by scripts/build.mjs. */
   --cd-logo: url("__CD_LOGO__");
+  --cd-logo-layers: url("__CD_LOGO_S__"), url("__CD_LOGO_D__"), url("__CD_LOGO_C__");
 }
 
 /* Jellyfin 10.9+ drives its themes from these variables. Higher specificity
@@ -149,14 +152,42 @@ html .backgroundContainer {
   background-size: cover;
 }
 
-/* film-grain noise */
-.backgroundContainer::before {
+/* --- Animated backdrop: login + home only --------------------------------
+   Two layers in the fixed .backgroundContainer, which Jellyfin already gives
+   `contain: strict`, so the oversized layers are clipped and never affect
+   layout. Both are drawn once and only moved with transforms, which the GPU
+   composites: no filters, no repaints per frame.
+     ::before  aurora: soft teal / amber / violet light that slowly swirls
+     ::after   teal blocks from the logo drifting upward with a gentle sway */
+html:has(#loginPage:not(.hide), #indexPage:not(.hide)) .backgroundContainer::before,
+html:has(#loginPage:not(.hide), #indexPage:not(.hide)) .backgroundContainer::after {
   content: "";
   position: absolute;
-  inset: 0;
   pointer-events: none;
-  opacity: .035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  will-change: transform;
+}
+
+html:has(#loginPage:not(.hide), #indexPage:not(.hide)) .backgroundContainer::before {
+  inset: -25%;
+  background:
+    radial-gradient(28% 32% at 28% 32%, rgb(var(--cd-teal-rgb) / .16), transparent 70%),
+    radial-gradient(26% 30% at 74% 68%, rgb(var(--cd-amber-rgb) / .09), transparent 70%),
+    radial-gradient(22% 26% at 70% 24%, rgb(139 92 246 / .08), transparent 70%),
+    radial-gradient(20% 22% at 30% 76%, rgb(var(--cd-teal-rgb) / .07), transparent 70%);
+  animation: cd-aurora 32s ease-in-out infinite alternate;
+}
+
+html:has(#loginPage:not(.hide), #indexPage:not(.hide)) .backgroundContainer::after {
+  /* one tile (480px) taller than the screen, so the loop always covers it */
+  top: 0;
+  left: -40px;
+  right: -40px;
+  height: calc(100% + 480px);
+  background: url("__CD_PARTICLES__") 0 0 / 320px 480px repeat;
+  opacity: .6;
+  animation:
+    cd-drift 48s linear infinite,
+    cd-sway 11s ease-in-out infinite alternate;
 }
 
 * {
@@ -218,15 +249,11 @@ html:not(.layout-tv) .pageTitleWithDefaultLogo {
 }
 
 html:not(.layout-tv) .pageTitleWithDefaultLogo::before {
+  --cd-mark-size: 1.7em;
   content: "";
   position: absolute;
   left: 0;
   top: 0;
-  width: 1.7em;
-  height: 100%;
-  background: var(--cd-logo) center / contain no-repeat;
-  filter: drop-shadow(0 0 .3em rgb(var(--cd-teal-rgb) / .25));
-  transition: transform .5s var(--cd-spring), filter .3s ease;
 }
 
 html:not(.layout-tv) .pageTitleWithDefaultLogo::after {
@@ -267,7 +294,15 @@ html:not(.layout-tv) .pageTitleWithDefaultLogo::after {
 }
 
 /* desktop: the home link holds [Jellyfin icon] Server name.
-   Prepend the collier.dev mark and a divider inside its icon slot. */
+   The mark goes on the link itself and the divider in the icon slot, as
+   separate boxes, so hovering rotates only the mark. */
+.MuiAppBar-root a.MuiButton-root[href="#/"]::before {
+  --cd-mark-size: 1.9em;
+  content: "";
+  flex: none;
+  margin-right: .7em;
+}
+
 .MuiAppBar-root a.MuiButton-root[href="#/"] .MuiButton-startIcon {
   align-items: center;
 }
@@ -275,29 +310,41 @@ html:not(.layout-tv) .pageTitleWithDefaultLogo::after {
 .MuiAppBar-root a.MuiButton-root[href="#/"] .MuiButton-startIcon::before {
   content: "";
   flex: none;
-  box-sizing: content-box;
-  width: 1.9em;
-  height: 1.9em;
-  padding-right: .6em;
-  margin-right: .6em;
-  border-right: 1px solid rgb(255 255 255 / .22);
-  background: var(--cd-logo) left center / contain no-repeat;
-  background-origin: content-box;
-  background-clip: content-box;
-  filter: drop-shadow(0 0 .3em rgb(var(--cd-teal-rgb) / .25));
-  transition: transform .5s var(--cd-spring), filter .3s ease;
+  width: 1px;
+  height: 1.5em;
+  margin-right: .65em;
+  background: linear-gradient(transparent, rgb(255 255 255 / .35), transparent);
 }
 
 /* mobile: the bar is just [menu] ... [actions], so add the mark after the menu button */
 .MuiAppBar-root .MuiToolbar-root:not(:has(a.MuiButton-root[href="#/"]))::before {
+  --cd-mark-size: 1.9rem;
   content: "";
   order: 1;
   flex: none;
-  width: 1.9rem;
-  height: 1.9rem;
   margin-left: .35rem;
-  background: var(--cd-logo) center / contain no-repeat;
+}
+
+/* --- Brand mark: shared by every place the logo appears ------------------
+   Built from three stacked layers. 500ms after the logo first renders, the C
+   and D slide in from either side, then the teal block drops in with a
+   squash and bounce. Positions are percentages anchored on the block's base
+   (49.9% 82.4% of the 512 canvas), so resizing a layer scales it about that
+   point. The 7s hop runs inside the block's own SVG. */
+html:not(.layout-tv) .pageTitleWithDefaultLogo::before,
+.MuiAppBar-root a.MuiButton-root[href="#/"]::before,
+.MuiAppBar-root .MuiToolbar-root:not(:has(a.MuiButton-root[href="#/"]))::before,
+#loginPage .manualLoginForm::before,
+#loginPage .visualLoginForm::before {
+  width: var(--cd-mark-size);
+  height: var(--cd-mark-size);
+  background-image: var(--cd-logo-layers);
+  background-repeat: no-repeat;
+  background-position: 49.9% 82.4%, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 100% 100%;
   filter: drop-shadow(0 0 .3em rgb(var(--cd-teal-rgb) / .25));
+  transition: transform .5s var(--cd-spring), filter .3s ease;
+  animation: cd-mark-in 1.9s linear .5s both;
 }
 
 .MuiAppBar-root .MuiToolbar-root:not(:has(a.MuiButton-root[href="#/"])) > :not(:first-child) {
@@ -616,14 +663,12 @@ html .infoBanner { border-radius: var(--cd-radius); }
 /* big animated mark above either login form */
 #loginPage .manualLoginForm::before,
 #loginPage .visualLoginForm::before {
+  --cd-mark-size: 5.5rem;
   content: "";
   display: block;
-  width: 5.5rem;
-  height: 5.5rem;
   margin: 0 auto 1rem;
-  background: var(--cd-logo) center / contain no-repeat;
   filter: drop-shadow(0 10px 28px rgb(var(--cd-teal-rgb) / .3));
-  animation: cd-float 6s ease-in-out 1.6s infinite;
+  animation: cd-mark-in 1.9s linear .5s both, cd-float 6s ease-in-out 2.4s infinite;
 }
 
 #loginPage .manualLoginForm {
@@ -708,15 +753,14 @@ html .detailRibbon {
 
   #loginPage .manualLoginForm::before,
   #loginPage .visualLoginForm::before {
-    width: 7rem;
-    height: 7rem;
+    --cd-mark-size: 7rem;
     margin-bottom: 1.25rem;
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .headerLeft:hover .pageTitleWithDefaultLogo::before,
-  .MuiAppBar-root a.MuiButton-root[href="#/"]:hover .MuiButton-startIcon::before {
+  .MuiAppBar-root a.MuiButton-root[href="#/"]:hover::before {
     transform: rotate(-7deg) scale(1.08);
     filter: drop-shadow(0 0 .55em rgb(var(--cd-teal-rgb) / .55));
   }
@@ -766,6 +810,61 @@ html .detailRibbon {
   to { background-position: 0 0; }
 }
 
+/* Logo intro. Layers: teal block, D, C. Positions are pinned to the block's
+   base, so the block's size changes squash and stretch it about its base. */
+@keyframes cd-mark-in {
+  0% { /* C and D fully off the edges, block above the top */
+    background-position: 49.9% calc(82.4% - var(--cd-mark-size)), calc(var(--cd-mark-size) * .62) 0, calc(var(--cd-mark-size) * -.62) 0;
+    background-size: 100% 100%, 100% 100%, 100% 100%;
+    animation-timing-function: cubic-bezier(.33, 1, .68, 1);
+  }
+  45% { /* C and D meet */
+    background-position: 49.9% calc(82.4% - var(--cd-mark-size)), 0 0, 0 0;
+    background-size: 100% 100%, 100% 100%, 100% 100%;
+    animation-timing-function: cubic-bezier(.55, 0, 1, .45);
+  }
+  60% { /* block lands */
+    background-position: 49.9% 82.4%, 0 0, 0 0;
+    background-size: 100% 100%, 100% 100%, 100% 100%;
+    animation-timing-function: ease-out;
+  }
+  65% { /* squash */
+    background-position: 49.9% 82.4%, 0 0, 0 0;
+    background-size: 120% 76%, 100% 100%, 100% 100%;
+    animation-timing-function: cubic-bezier(0, .55, .45, 1);
+  }
+  78% { /* rebound */
+    background-position: 49.9% calc(82.4% - var(--cd-mark-size) * .07), 0 0, 0 0;
+    background-size: 94% 108%, 100% 100%, 100% 100%;
+    animation-timing-function: cubic-bezier(.55, 0, 1, .45);
+  }
+  88% {
+    background-position: 49.9% 82.4%, 0 0, 0 0;
+    background-size: 106% 94%, 100% 100%, 100% 100%;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    background-position: 49.9% 82.4%, 0 0, 0 0;
+    background-size: 100% 100%, 100% 100%, 100% 100%;
+  }
+}
+
+@keyframes cd-aurora {
+  0%   { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate3d(3%, 3%, 0) rotate(9deg) scale(1.08); }
+  100% { transform: translate3d(-2%, 4%, 0) rotate(-7deg) scale(1.03); }
+}
+
+@keyframes cd-drift {
+  to { transform: translate3d(0, -480px, 0); }
+}
+
+/* uses the separate `translate` property so it combines with cd-drift */
+@keyframes cd-sway {
+  from { translate: -16px 0; }
+  to { translate: 16px 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skinHeader-withBackground::after,
   .MuiAppBar-root.MuiAppBar-positionFixed::after,
@@ -775,12 +874,18 @@ html .detailRibbon {
   #loginPage .visualLoginForm,
   #loginPage .manualLoginForm::before,
   #loginPage .visualLoginForm::before,
+  html:not(.layout-tv) .pageTitleWithDefaultLogo::before,
+  .MuiAppBar-root a.MuiButton-root[href="#/"]::before,
+  .MuiAppBar-root .MuiToolbar-root::before,
+  .backgroundContainer::before,
+  .backgroundContainer::after,
   .emby-checkbox:checked + span + .checkboxOutline {
     animation: none !important;
   }
 
   .cardScalable,
   .pageTitleWithDefaultLogo::before,
+  .MuiAppBar-root a.MuiButton-root[href="#/"]::before,
   .button-submit::after,
   .emby-tab-button::after,
   .mainDrawer .navMenuOption {
@@ -790,7 +895,7 @@ html .detailRibbon {
   .card:hover .cardScalable,
   .card:hover .cardBox.visualCardBox,
   .headerLeft:hover .pageTitleWithDefaultLogo::before,
-  .MuiAppBar-root a.MuiButton-root[href="#/"]:hover .MuiButton-startIcon::before,
+  .MuiAppBar-root a.MuiButton-root[href="#/"]:hover::before,
   .mainDrawer .navMenuOption:hover,
   html .MuiDrawer-paper .MuiListItemButton-root:hover {
     transform: none !important;
